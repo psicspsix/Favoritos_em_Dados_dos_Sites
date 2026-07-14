@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Favoritos (localStorage)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        h1 {
+            font-size: 24px;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        .note {
+            background: #fef9c3;
+            border-left: 4px solid #eab308;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #713f12;
+            margin: 15px 0 25px 0;
+        }
+        .note strong {
+            color: #991b1b;
+        }
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .form-group input {
+            flex: 1 1 180px;
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.15s;
+            color: white;
+        }
+        .btn-primary {
+            background: #3b82f6;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        .btn-success {
+            background: #22c55e;
+        }
+        .btn-success:hover {
+            background: #16a34a;
+        }
+        .btn-danger {
+            background: #ef4444;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .btn-warning {
+            background: #f59e0b;
+        }
+        .btn-warning:hover {
+            background: #d97706;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 2px solid #e2e8f0;
+            color: #475569;
+            font-weight: 600;
+        }
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .col-title { min-width: 140px; }
+        .col-url { min-width: 200px; word-break: break-all; }
+        .col-actions { white-space: nowrap; }
+        .empty-msg {
+            text-align: center;
+            padding: 40px 0;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        .url-link {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+        .url-link:hover {
+            text-decoration: underline;
+        }
+        .edit-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .edit-fields input {
+            padding: 6px 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            flex: 1 1 100px;
+        }
+        .edit-fields input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .form-group input { flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📂 Meus Favoritos</h1>
+    
+    <!-- Aviso importante sobre a limitação -->
+    <div class="note">
+        ⚠️ <strong>Nota:</strong> Navegadores não permitem que páginas HTML acessem os favoritos reais por segurança.
+        Este programa é um <strong>gerenciador local</strong> que salva seus dados no <strong>localStorage</strong> do navegador.
+        Os dados persistem mesmo se você fechar a página.
+    </div>
+
+    <!-- Formulário de Adição/Edição -->
+    <div class="form-group" id="formGroup">
+        <input type="text" id="inputTitle" placeholder="Título do favorito" />
+        <input type="url" id="inputUrl" placeholder="URL (ex: https://..." />
+        <button class="btn btn-primary" id="actionBtn">➕ Adicionar</button>
+        <button class="btn btn-warning" id="cancelBtn" style="display:none;">✖ Cancelar</button>
+    </div>
+
+    <!-- Listagem -->
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-title">Título</th>
+                    <th class="col-url">URL</th>
+                    <th class="col-actions">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="3" class="empty-msg">Nenhum favorito salvo ainda.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // -------- LÓGICA PRINCIPAL --------
+    let bookmarks = [];
+    let editingIndex = null; // null = modo adição, número = índice sendo editado
+
+    // Elementos DOM
+    const inputTitle = document.getElementById('inputTitle');
+    const inputUrl = document.getElementById('inputUrl');
+    const actionBtn = document.getElementById('actionBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const tableBody = document.getElementById('tableBody');
+
+    // Carregar dados salvos
+    function loadData() {
+        const stored = localStorage.getItem('myBookmarks');
+        if (stored) {
+            try {
+                bookmarks = JSON.parse(stored);
+            } catch (e) {
+                bookmarks = [];
+            }
+        } else {
+            // Dados de exemplo iniciais
+            bookmarks = [
+                { title: 'Google', url: 'https://www.google.com' },
+                { title: 'GitHub', url: 'https://github.com' }
+            ];
+        }
+        render();
+    }
+
+    // Salvar no localStorage
+    function saveData() {
+        localStorage.setItem('myBookmarks', JSON.stringify(bookmarks));
+    }
+
+    // Renderizar a tabela
+    function render() {
+        if (bookmarks.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="3" class="empty-msg">Nenhum favorito salvo ainda.</td></tr>`;
+            return;
+        }
+
+        let html = '';
+        bookmarks.forEach((item, index) => {
+            // Se o índice atual está sendo editado, mostra campos de edição
+            if (editingIndex === index) {
+                html += `
+                    <tr>
+                        <td colspan="3">
+                            <div class="edit-fields">
+                                <input type="text" id="editTitle" value="${escapeHtml(item.title)}" placeholder="Título" />
+                                <input type="url" id="editUrl" value="${escapeHtml(item.url)}" placeholder="URL" />
+                                <button class="btn btn-success btn-sm" onclick="confirmEdit(${index})">💾 Salvar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                html += `
+                    <tr>
+                        <td class="col-title"><strong>${escapeHtml(item.title)}</strong></td>
+                        <td class="col-url"><a href="${escapeHtml(item.url)}" target="_blank" class="url-link">${escapeHtml(item.url)}</a></td>
+                        <td class="col-actions">
+                            <button class="btn btn-warning btn-sm" onclick="startEdit(${index})">✏️ Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteItem(${index})">🗑️ Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            }
+        });
+        tableBody.innerHTML = html;
+    }
+
+    // Função auxiliar para escapar caracteres HTML (evita XSS e quebras)
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Adicionar ou Atualizar (dependendo do modo)
+    function handleAction() {
+        const title = inputTitle.value.trim();
+        const url = inputUrl.value.trim();
+
+        if (!title || !url) {
+            alert('Por favor, preencha o Título e a URL.');
+            return;
+        }
+
+        // Validação simples de URL
+        try {
+            new URL(url);
+        } catch (_) {
+            alert('URL inválida. Certifique-se de incluir http:// ou https://');
+            return;
+        }
+
+        if (editingIndex !== null) {
+            // Modo Edição: atualiza o item
+            bookmarks[editingIndex] = { title, url };
+            editingIndex = null;
+            actionBtn.textContent = '➕ Adicionar';
+            cancelBtn.style.display = 'none';
+        } else {
+            // Modo Adição
+            bookmarks.push({ title, url });
+        }
+
+        saveData();
+        render();
+        clearForm();
+    }
+
+    // Iniciar edição de um item
+    function startEdit(index) {
+        // Se já estiver editando outro, cancela antes
+        if (editingIndex !== null) {
+            cancelEdit();
+        }
+
+        const item = bookmarks[index];
+        inputTitle.value = item.title;
+        inputUrl.value = item.url;
+        editingIndex = index;
+        actionBtn.textContent = '🔄 Atualizar';
+        cancelBtn.style.display = 'inline-block';
+        render(); // re-render para mostrar os campos de edição na linha
+        inputTitle.focus();
+    }
+
+    // Confirmar edição (chamado pelo botão Salvar dentro da linha)
+    function confirmEdit(index) {
+        const newTitle = document.getElementById('editTitle').value.trim();
+        const newUrl = document.getElementById('editUrl').value.trim();
+
+        if (!newTitle || !newUrl) {
+            alert('Preencha ambos os campos.');
+            return;
+        }
+        try {
+            new URL(newUrl);
+        } catch (_) {
+            alert('URL inválida.');
+            return;
+        }
+
+        bookmarks[index] = { title: newTitle, url: newUrl };
+        editingIndex = null;
+        actionBtn.textContent = '➕ Adicionar';
+        cancelBtn.style.display = 'none';
+        saveData();
+        render();
+        clearForm();
+    }
+
+    // Cancelar edição
+    function cancelEdit() {
+        editingIndex = null;
+        actionBtn.textContent = '➕ Adicionar';
+        cancelBtn.style.display = 'none';
+        clearForm();
+        render();
+    }
+
+    // Excluir item
+    function deleteItem(index) {
+        if (confirm(`Tem certeza que deseja excluir "${bookmarks[index].title}"?`)) {
+            bookmarks.splice(index, 1);
+            if (editingIndex === index) {
+                editingIndex = null;
+                actionBtn.textContent = '➕ Adicionar';
+                cancelBtn.style.display = 'none';
+                clearForm();
+            } else if (editingIndex !== null && editingIndex > index) {
+                editingIndex--; // ajusta o índice se o item excluído for antes do que está em edição
+            }
+            saveData();
+            render();
+        }
+    }
+
+    // Limpar campos do formulário principal
+    function clearForm() {
+        inputTitle.value = '';
+        inputUrl.value = '';
+    }
+
+    // Eventos
+    actionBtn.addEventListener('click', handleAction);
+    cancelBtn.addEventListener('click', cancelEdit);
+
+    // Permitir Enter para submeter
+    inputTitle.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleAction(); });
+    inputUrl.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleAction(); });
+
+    // Inicializar
+    loadData();
+</script>
+
+</body>
+</html>
