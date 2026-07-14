@@ -162,17 +162,16 @@
 <div class="container">
     <h1>📂 Meus Favoritos</h1>
     
-    <!-- Aviso importante sobre a limitação -->
     <div class="note">
         ⚠️ <strong>Nota:</strong> Navegadores não permitem que páginas HTML acessem os favoritos reais por segurança.
         Este programa é um <strong>gerenciador local</strong> que salva seus dados no <strong>localStorage</strong> do navegador.
         Os dados persistem mesmo se você fechar a página.
     </div>
 
-    <!-- Formulário de Adição/Edição -->
+    <!-- Formulário -->
     <div class="form-group" id="formGroup">
         <input type="text" id="inputTitle" placeholder="Título do favorito" />
-        <input type="url" id="inputUrl" placeholder="URL (ex: https://..." />
+        <input type="url" id="inputUrl" placeholder="URL (ex: https://...)" />
         <button class="btn btn-primary" id="actionBtn">➕ Adicionar</button>
         <button class="btn btn-warning" id="cancelBtn" style="display:none;">✖ Cancelar</button>
     </div>
@@ -197,9 +196,8 @@
 <script>
     // -------- LÓGICA PRINCIPAL --------
     let bookmarks = [];
-    let editingIndex = null; // null = modo adição, número = índice sendo editado
+    let editingIndex = null;
 
-    // Elementos DOM
     const inputTitle = document.getElementById('inputTitle');
     const inputUrl = document.getElementById('inputUrl');
     const actionBtn = document.getElementById('actionBtn');
@@ -216,21 +214,21 @@
                 bookmarks = [];
             }
         } else {
-            // Dados de exemplo iniciais
+            // Favorito inicial: FIND IN PAGE (bookmarklet)
             bookmarks = [
-                { title: 'Google', url: 'https://www.google.com' },
-                { title: 'GitHub', url: 'https://github.com' }
+                { 
+                    title: 'FIND IN PAGE', 
+                    url: "javascript:eval(atob('KGZ1bmN0aW9uKCl7dmFyIGRhdGUgPSAobmV3IERhdGUoKSAtIDApO3ZhciBuYW1lID0gImZpbmRpbmciICsgZGF0ZTt2YXIgd3JhcCA9ICJ3cmFwcGVyIiArIGRhdGU7dmFyIGZpbmQgPSBmdW5jdGlvbihzKXtzID0gKHByb21wdCgiXHUyNjA1IEZpbmQgSW4gUGFnZSBcdTI2MDUiLCBzIHx8ICIiKSB8fCAiIikucmVwbGFjZSgvXlxzKihcUyooXHMrXFMrKSopXHMqJC8sICIkMSIpO2lmICghcykgcmV0dXJuO2lmIChzLmxlbmd0aCA9PSAxICYmICFjb25maXJtKCJcIiIgKyBzICsgIlwiIGlzIHRvbyBzaG9ydCAtIGl0IG1heSB0YWtlIHRvbyBsb25nIGFuZCBmaW5kIHRvbyBtYW55IG1hdGNoZXMuIEFyZSB5b3Ugc3VyZT8iKSl7ZmluZChzKTsgcmV0dXJuO31maW5kLnMgPSBzO2luaXQoKTt2YXIgciA9IG5ldyBSZWdFeHAoIigiK3Muc3BsaXQoIiIpLm1hcChmdW5jdGlvbihjKXtyZXR1cm4gIlxcdSIrKCIwMDAwIitjLmNoYXJDb2RlQXQoMCkudG9TdHJpbmcoMTYpKS5zbGljZSgtNCk7fSkuam9pbigiIikrIikiLCAiZ2kiKTt2YXIgcCA9ICc8JyArIG5hbWUgKyAnIHN0eWxlPSJiYWNrZ3JvdW5kLWNvbG9yOnllbGxvdzsiPiQxPC8nICsgbmFtZSArICc+Jzt2YXIgeCA9IGRvY3VtZW50LmV2YWx1YXRlKCcuLy90ZXh0KClbbm9ybWFsaXplLXNwYWNlKC4pICE9ICIiXScsIGRvY3VtZW50LmJvZHksIG51bGwsIFhQYXRoUmVzdWx0Lk9SREVSRURfTk9ERV9TTkFQU0hPVF9UWVBFLCBudWxsKTtmb3IgKHZhciBpID0gMCwgbiA9IHguc25hcHNob3RMZW5ndGg7IGkgPCBuOyBpKyspe3ZhciB0ID0geC5zbmFwc2hvdEl0ZW0oaSk7aWYgKHQuZGF0YS5zZWFyY2gocikgPT0gLTEpIGNvbnRpbnVlO3ZhciBlID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCh3cmFwKTtlLmlubmVySFRNTCA9IHQuZGF0YS5yZXBsYWNlKHIsIHApO3QucGFyZW50Tm9kZS5yZXBsYWNlQ2hpbGQoZSwgdCk7fXZhciBwbiwgX3BuLCBfaXY7Zm9yICh2YXIgeSA9IGRvY3VtZW50LmdldEVsZW1lbnRzQnlUYWdOYW1lKG5hbWUpLCBpID0gMCwgbiA9IHkubGVuZ3RoOyBpIDwgbjsgaSsrKSB7dmFyIGUgPSB5Lml0ZW0oaSk7aWYgKCFlKSBjb250aW51ZTtwbiA9IGUucGFyZW50Tm9kZTtpZiAoIShfcG4gJiYgX3BuLmlzU2FtZU5vZGUocG4pKSkge19wbiA9IHBuO19pdiA9ICghcG4ub2Zmc2V0V2lkdGggfHwgIXBuLm9mZnNldEhlaWdodCB8fCB3aW5kb3cuZ2V0Q29tcHV0ZWRTdHlsZShwbiwgbnVsbCkudmlzaWJpbGl0eSA9PSAiaGlkZGVuIik7fWlmICghX2l2KSBmaW5kLmEucHVzaChlKTt9aWYgKGZpbmQuYS5sZW5ndGggPT09IDApIHtpZiAoY29uZmlybSgiTm8gbWF0Y2hlcyBmb3VuZCBmb3IgXCIiICsgcyArICJcIi5cblRyeSBhZ2Fpbj8iKSkgZmluZChzKTt9IGVsc2Uge2FsZXJ0KCJGb3VuZCAiICsgZmluZC5hLmxlbmd0aCArICIgbWF0Y2giICsgKGZpbmQuYS5sZW5ndGggPT0gMSA/ICIiIDogImVzIikgKyAiIGZvciBcIiIgKyBzICsgIlwiIik7bW92ZSgpO319O2ZpbmQucyA9ICIiO2ZpbmQuYSA9IFtdO2ZpbmQuaSA9IDA7dmFyIGluaXQgPSBmdW5jdGlvbigpe3ZhciBhID0gW107Zm9yICh2YXIgeSA9IGRvY3VtZW50LmdldEVsZW1lbnRzQnlUYWdOYW1lKHdyYXApLCBpID0gMCwgbiA9IHkubGVuZ3RoOyBpIDwgbjsgaSsrKSB7dmFyIGUgPSB5Lml0ZW0oaSk7IGlmIChlKSBhLnB1c2goZSk7fWZvciAodmFyIGkgPSAwLCBuID0gYS5sZW5ndGg7IGkgPCBuOyBpKyspIGFbaV0ucGFyZW50Tm9kZS5yZXBsYWNlQ2hpbGQoZG9jdW1lbnQuY3JlYXRlVGV4dE5vZGUoYVtpXS50ZXh0Q29udGVudCksIGFbaV0pO2ZpbmQuYSA9IFtdO2ZpbmQuaSA9IDA7fTt2YXIgaW5mbyA9IGZ1bmN0aW9uKCl7aWYgKGZpbmQuYS5sZW5ndGggPT09IDApIHtmaW5kKCk7IHJldHVybjt9YWxlcnQoIlxuTWF0Y2ggIiArIChmaW5kLmkgKyAxKSArICIgb2YgIiArIGZpbmQuYS5sZW5ndGggKyAiIGZvciBcIiIgKyBmaW5kLnMgKyAiXCJcblxuXHUyNjA1IEZpbmQgSW4gUGFnZSBcdTI2MDVcblx1MDBBOTIwMTAgVmFpcyBTYWxpa2hvdiwgdjIuMCIpO307dmFyIG1vdmUgPSBmdW5jdGlvbigpe3ZhciBlID0gZmluZC5hW2ZpbmQuaV07ZS5zY3JvbGxJbnRvVmlldyh0cnVlKTtlLnN0eWxlLmJhY2tncm91bmRDb2xvciA9ICJvcmFuZ2UiO3N0YWxrKCk7fTt2YXIgbmV4dCA9IGZ1bmN0aW9uKCl7aWYgKGZpbmQuYS5sZW5ndGggPT09IDApIHtmaW5kKCk7IHJldHVybjt9ZmluZC5hW2ZpbmQuaV0uc3R5bGUuYmFja2dyb3VuZENvbG9yID0gInllbGxvdyI7aWYgKGZpbmQuaSArIDEgPT0gZmluZC5hLmxlbmd0aCkge2lmIChjb25maXJtKCJSZWFjaGVkIHRoZSBib3R0b20gb2YgcGFnZS5cbkNvbnRpbnVlIGZyb20gdG9wPyIpKSBmaW5kLmkgPSAwO30gZWxzZSB7ZmluZC5pKys7fW1vdmUoKTt9O3ZhciBwcmV2ID0gZnVuY3Rpb24oKXtpZiAoZmluZC5hLmxlbmd0aCA9PT0gMCkge2ZpbmQoKTsgcmV0dXJuO31maW5kLmFbZmluZC5pXS5zdHlsZS5iYWNrZ3JvdW5kQ29sb3IgPSAieWVsbG93IjtpZiAoZmluZC5pID09PSAwKSB7aWYgKGNvbmZpcm0oIlJlYWNoZWQgdGhlIHRvcCBvZiBwYWdlLlxuQ29udGludWUgZnJvbSBib3R0b20/IikpIGZpbmQuaSA9IGZpbmQuYS5sZW5ndGggLSAxO30gZWxzZSB7ZmluZC5pLS07fW1vdmUoKTt9O3ZhciBzdGFsazsoZnVuY3Rpb24oKXt2YXIgVyA9IHdpbmRvdy5zY3JlZW4ud2lkdGg7dmFyIEggPSA1MDt2YXIgYiA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoImNhbnZhcyIpO3ZhciBzID0gYi5zdHlsZTtzLm1hcmdpbiA9IDA7cy5wYWRkaW5nID0gMDtzLmJvcmRlciA9ICJub25lIjtzLmJhY2tncm91bmQgPSAibm9uZSI7cy5kaXNwbGF5ID0gImJsb2NrIjtzLnZpc2liaWxpdHkgPSAidmlzaWJsZSI7cy5vcGFjaXR5ID0gMTtzLnBvc2l0aW9uID0gImFic29sdXRlIjtzLnpJbmRleCA9IDIxNDc0ODM2NDc7cy5sZWZ0ID0gcy50b3AgPSAwO3Mud2lkdGggID0gVyArICJweCI7cy5oZWlnaHQgPSBIICsgInB4IjtiLndpZHRoICA9IFc7Yi5oZWlnaHQgPSBIO3Mud2Via2l0VHJhbnNpdGlvblByb3BlcnR5ID0gIi13ZWJraXQtdHJhbnNmb3JtLCBvcGFjaXR5IjtzLndlYmtpdFRyYW5zaXRpb25EdXJhdGlvbiA9ICIwLjNzLCAxcyI7cy53ZWJraXRUcmFuc2Zvcm1PcmlnaW4gPSAiMCUgMCUiO3Mud2Via2l0VGFwSGlnaGxpZ2h0Q29sb3IgPSAicmdiYSgwLDAsMCwwKSI7KGZ1bmN0aW9uKCl7dmFyIGMgPSBiLmdldENvbnRleHQoIjJkIik7Yy5maWxsU3R5bGUgPSAicmdiYSgwLDAsMCwwLjUpIjtjLmZpbGxSZWN0KDAsMCxXLEgpO3ZhciBnID0gYy5jcmVhdGVMaW5lYXJHcmFkaWVudCgwLDEwLDAsNDApO2cuYWRkQ29sb3JTdG9wKDAsIiNmZmYiKTtnLmFkZENvbG9yU3RvcCgxLCIjYmJiIik7Yy5maWxsU3R5bGUgPSBnO2Muc3Ryb2tlU3R5bGUgPSAicmdiYSgwLDAsMCwwLjMpIjtjLmxpbmVXaWR0aCA9IDE7dmFyIHcgPSBXLzU7KFtmdW5jdGlvbih4LHkpe2MubW92ZVRvKHgrMTAseSsxMCk7Yy5saW5lVG8oeCsyMCx5KzIwKTtjLm1vdmVUbyh4KzIwLHkrMTApO2MubGluZVRvKHgrMTAseSsyMCk7Yy5zdHJva2UoKTt9LGZ1bmN0aW9uKHgseSl7Yy5hcmMoeCsxMyx5KzEzLDUsMCxNYXRoLlBJKjIsdHJ1ZSk7Yy5tb3ZlVG8oeCsyMSx5KzIxKTtjLmxpbmVUbyh4KzE3LHkrMTcpO2Muc3Ryb2tlKCk7fSxmdW5jdGlvbih4LHkpe2MuYXJjKHgrMTUseSs4LDEsMCxNYXRoLlBJKjIsdHJ1ZSk7Yy5tb3ZlVG8oeCsxNCx5KzE0KTtjLmxpbmVUbyh4KzE2LHkrMTQpO2MubW92ZVRvKHgrMTUseSsxNCk7Yy5saW5lVG8oeCsxNSx5KzIyKTtjLm1vdmVUbyh4KzEzLHkrMjIpO2MubGluZVRvKHgrMTcseSsyMik7Yy5zdHJva2UoKTt9LGZ1bmN0aW9uKHgseSl7Yy5tb3ZlVG8oeCsyMCx5KzEwKTtjLmxpbmVUbyh4KzYseSsxNSk7Yy5saW5lVG8oeCsyMCx5KzIwKTtjLmZpbGwoKTt9LGZ1bmN0aW9uKHgseSl7Yy5tb3ZlVG8oeCsxMCx5KzEwKTtjLmxpbmVUbyh4KzEwLHkrMjApO2MubGluZVRvKHgrMjQseSsxNSk7Yy5maWxsKCk7fV0pLmZvckVhY2goZnVuY3Rpb24oZixpKXtjLmJlZ2luUGF0aCgpO2MuYXJjKHcqaSt3LzIsSC8yLDE1LDAsTWF0aC5QSSoyLHRydWUpO2MuZmlsbCgpO2Muc3Ryb2tlKCk7Yy5zYXZlKCk7Yy5maWxsU3R5bGUgPSBjLnN0cm9rZVN0eWxlID0gInJnYmEoMCwwLDAsMC41KSI7Yy5iZWdpblBhdGgoKTtjLmxpbmVXaWR0aCA9IDM7Yy5saW5lQ2FwID0gInJvdW5kIjtmKHcqaSt3LzItMTUsMTApO2MucmVzdG9yZSgpO30pO30pKCk7dmFyIHcgPSB3aW5kb3cuaW5uZXJXaWR0aDt2YXIgaCA9IE1hdGguZmxvb3IoSCAqICh3IC8gVykpO3ZhciB4ID0gd2luZG93LnNjcm9sbFg7dmFyIHkgPSAoKHdpbmRvdy5pbm5lckhlaWdodCArIHdpbmRvdy5zY3JvbGxZKSAtIGgpO3Mud2Via2l0VHJhbnNmb3JtID0gInRyYW5zbGF0ZSgiICsgeCArICJweCwgIiArIHkgKyAicHgpIHNjYWxlKCIgKyAodyAvIFcpICArICIpIjtkb2N1bWVudC5ib2R5LmFwcGVuZENoaWxkKGIpO2IuYWRkRXZlbnRMaXN0ZW5lcigiY2xpY2siLCBmdW5jdGlvbihlKSB7dmFyIHggPSBlLmNsaWVudFggLSB3aW5kb3cuc2Nyb2xsWDt2YXIgVyA9IHdpbmRvdy5pbm5lcldpZHRoO3ZhciB3ID0gVy81O2lmICh4ID4gdyo0KSBuZXh0KCk7ZWxzZSBpZiAoeCA+IHcqMykgcHJldigpO2Vsc2UgaWYgKHggPiB3KjIpIGluZm8oKTtlbHNlIGlmICh4ID4gdykgZmluZCgpO2Vsc2Uge2lmICghY29uZmlybSgiQ2xvc2UgRmluZCBJbiBQYWdlPyIpKSByZXR1cm47cy5vcGFjaXR5ID0gMDtpbml0KCk7d2luZG93LnJlbW92ZUV2ZW50TGlzdGVuZXIoInNjcm9sbCIsIHN0YWxrLCB0cnVlKTt3aW5kb3cuc2V0VGltZW91dChmdW5jdGlvbigpe2IucGFyZW50Tm9kZS5yZW1vdmVDaGlsZChiKTt9LCAxMTAwKTt9fSwgdHJ1ZSk7c3RhbGsgPSBmdW5jdGlvbigpe3ZhciB3ID0gd2luZG93LmlubmVyV2lkdGg7dmFyIGggPSBNYXRoLmZsb29yKEggKiAodyAvIFcpKTt2YXIgeCA9IHdpbmRvdy5zY3JvbGxYO3ZhciB5ID0gKCh3aW5kb3cuaW5uZXJIZWlnaHQgKyB3aW5kb3cuc2Nyb2xsWSkgLSBoKTtzLndlYmtpdFRyYW5zZm9ybSA9ICJ0cmFuc2xhdGUoIiArICh4IC0gYi5vZmZzZXRMZWZ0KSArICJweCwgIiArICh5IC0gYi5vZmZzZXRUb3ApICsgInB4KSBzY2FsZSgiICsgKHcgLyBiLm9mZnNldFdpZHRoKSAgKyAiKSI7fTt3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigic2Nyb2xsIiwgc3RhbGssIHRydWUpO30pKCk7ZmluZCgpO30pKCk7'))"
+                }
             ];
         }
         render();
     }
 
-    // Salvar no localStorage
     function saveData() {
         localStorage.setItem('myBookmarks', JSON.stringify(bookmarks));
     }
 
-    // Renderizar a tabela
     function render() {
         if (bookmarks.length === 0) {
             tableBody.innerHTML = `<tr><td colspan="3" class="empty-msg">Nenhum favorito salvo ainda.</td></tr>`;
@@ -239,7 +237,6 @@
 
         let html = '';
         bookmarks.forEach((item, index) => {
-            // Se o índice atual está sendo editado, mostra campos de edição
             if (editingIndex === index) {
                 html += `
                     <tr>
@@ -268,7 +265,6 @@
         tableBody.innerHTML = html;
     }
 
-    // Função auxiliar para escapar caracteres HTML (evita XSS e quebras)
     function escapeHtml(text) {
         if (!text) return '';
         const div = document.createElement('div');
@@ -276,7 +272,6 @@
         return div.innerHTML;
     }
 
-    // Adicionar ou Atualizar (dependendo do modo)
     function handleAction() {
         const title = inputTitle.value.trim();
         const url = inputUrl.value.trim();
@@ -286,7 +281,6 @@
             return;
         }
 
-        // Validação simples de URL
         try {
             new URL(url);
         } catch (_) {
@@ -295,13 +289,11 @@
         }
 
         if (editingIndex !== null) {
-            // Modo Edição: atualiza o item
             bookmarks[editingIndex] = { title, url };
             editingIndex = null;
             actionBtn.textContent = '➕ Adicionar';
             cancelBtn.style.display = 'none';
         } else {
-            // Modo Adição
             bookmarks.push({ title, url });
         }
 
@@ -310,9 +302,7 @@
         clearForm();
     }
 
-    // Iniciar edição de um item
     function startEdit(index) {
-        // Se já estiver editando outro, cancela antes
         if (editingIndex !== null) {
             cancelEdit();
         }
@@ -323,11 +313,10 @@
         editingIndex = index;
         actionBtn.textContent = '🔄 Atualizar';
         cancelBtn.style.display = 'inline-block';
-        render(); // re-render para mostrar os campos de edição na linha
+        render();
         inputTitle.focus();
     }
 
-    // Confirmar edição (chamado pelo botão Salvar dentro da linha)
     function confirmEdit(index) {
         const newTitle = document.getElementById('editTitle').value.trim();
         const newUrl = document.getElementById('editUrl').value.trim();
@@ -352,7 +341,6 @@
         clearForm();
     }
 
-    // Cancelar edição
     function cancelEdit() {
         editingIndex = null;
         actionBtn.textContent = '➕ Adicionar';
@@ -361,7 +349,6 @@
         render();
     }
 
-    // Excluir item
     function deleteItem(index) {
         if (confirm(`Tem certeza que deseja excluir "${bookmarks[index].title}"?`)) {
             bookmarks.splice(index, 1);
@@ -371,14 +358,13 @@
                 cancelBtn.style.display = 'none';
                 clearForm();
             } else if (editingIndex !== null && editingIndex > index) {
-                editingIndex--; // ajusta o índice se o item excluído for antes do que está em edição
+                editingIndex--;
             }
             saveData();
             render();
         }
     }
 
-    // Limpar campos do formulário principal
     function clearForm() {
         inputTitle.value = '';
         inputUrl.value = '';
@@ -387,8 +373,6 @@
     // Eventos
     actionBtn.addEventListener('click', handleAction);
     cancelBtn.addEventListener('click', cancelEdit);
-
-    // Permitir Enter para submeter
     inputTitle.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleAction(); });
     inputUrl.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleAction(); });
 
